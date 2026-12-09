@@ -303,6 +303,7 @@
   },
   "PHP" : {
     "extensions" : [
+      "api",
       "php",
       "php3",
       "php4",

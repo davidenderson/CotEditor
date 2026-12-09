@@ -1,6 +1,7 @@
 {
   "fileMap" : {
     "extensions" : [
+      "api",
       "php",
       "php3",
       "php4",

@@ -26,6 +26,7 @@
 
 import AppKit
 import Testing
+import SyntaxFormat
 @testable import CotEditor
 
 @MainActor struct VariantTests {
@@ -61,5 +62,26 @@ import Testing
         #expect(titles.contains("About \(name)"))
         #expect(titles.contains("Hide \(name)"))
         #expect(titles.contains("Quit \(name)"))
+    }
+    
+    
+    @Test func mapAPIExtensionToPHPSyntax() throws {
+        
+        let url = try #require(Bundle.main.url(forResource: "SyntaxMap", withExtension: "json"))
+        let maps = try JSONDecoder().decode([String: Syntax.FileMap].self, from: Data(contentsOf: url))
+        
+        #expect(maps["PHP"]?.extensions?.contains("api") == true)
+        #expect(maps.filter { $0.value.extensions?.contains("api") == true }.keys.sorted() == ["PHP"])
+    }
+    
+    
+    @Test func declareAPIFileType() throws {
+        
+        let declarations = try #require(Bundle.main.object(forInfoDictionaryKey: "UTExportedTypeDeclarations") as? [[String: Any]])
+        let declaration = try #require(declarations.first { $0["UTTypeIdentifier"] as? String == "com.github.davidenderson.php-api" })
+        let tags = declaration["UTTypeTagSpecification"] as? [String: [String]]
+        
+        #expect(declaration["UTTypeConformsTo"] as? [String] == ["public.php-script"])
+        #expect(tags?["public.filename-extension"] == ["api"])
     }
 }
