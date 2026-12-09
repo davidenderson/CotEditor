@@ -26,7 +26,9 @@
 // Configuration settings file format documentation can be found at:
 // https://help.apple.com/xcode/#/dev745c5c974
 
-CODE_SIGN_ENTITLEMENTS = CotEditor/$(PRODUCT_NAME)-AdHoc.entitlements
+// apply the ad-hoc entitlements only to the application so that the test bundles can also be built
+CODE_SIGN_ENTITLEMENTS = $(CODE_SIGN_ENTITLEMENTS_ADHOC_$(WRAPPER_EXTENSION))
+CODE_SIGN_ENTITLEMENTS_ADHOC_app = CotEditor/$(PRODUCT_NAME)-AdHoc.entitlements
 CODE_SIGN_IDENTITY = -
 CODE_SIGN_STYLE = Manual
 DEVELOPMENT_TEAM =
