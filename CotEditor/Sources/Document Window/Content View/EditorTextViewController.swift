@@ -186,6 +186,8 @@ final class EditorTextViewController: NSViewController, NSServicesMenuRequestor,
                 .assign(to: \.highlightsSelectionInstance, on: self.textView),
             defaults.publisher(for: .selectionInstanceHighlightDelay, initial: true)
                 .assign(to: \.selectionInstanceHighlightDelay, on: self.textView),
+            defaults.publisher(for: .copiesOnSelect, initial: true)
+                .assign(to: \.copiesOnSelect, on: self.textView),
             
             // observe text orientation for line number view
             self.textView.publisher(for: \.layoutOrientation, options: .initial)

@@ -49,6 +49,8 @@ struct EditSettingsView: View {
     @AppStorage(.highlightSelectionInstance) private var highlightSelectionInstance
     @AppStorage(.selectionInstanceHighlightDelay) private var selectionInstanceHighlightDelay
     
+    @AppStorage(.copiesOnSelect) private var copiesOnSelect
+    
     
     var body: some View {
         
@@ -122,6 +124,21 @@ struct EditSettingsView: View {
                     .foregroundStyle(self.highlightSelectionInstance ? .primary : .tertiary)
                     .controlSize(.small)
                     .padding(.leading, 20)
+                }
+            }
+            
+            GridRow {
+                Text("Clipboard:", tableName: "EditSettings")
+                    .gridColumnAlignment(.trailing)
+                
+                VStack(alignment: .leading) {
+                    Toggle(.init("Copy selected text automatically", table: "EditSettings", comment: "verb; checkbox"), isOn: $copiesOnSelect)
+                    Text("Text is copied when you finish selecting it with the mouse. To select and copy with the keyboard, hold Control-Shift with the arrow keys and then release them. Pasting over the copied selection pastes what was on the clipboard before, and keeps that on the clipboard.", tableName: "EditSettings", comment: "description for the copy-on-select setting")
+                        .foregroundStyle(.secondary)
+                        .controlSize(.small)
+                        .lineLimit(10)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 20)
                 }
             }
             

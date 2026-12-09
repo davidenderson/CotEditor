@@ -137,6 +137,11 @@ final class EditorTextView: NSTextView, CurrentLineHighlighting, MultiCursorEdit
     
     var customSurroundPair: Pair<String>?
     
+    // for CopyOnSelect extension
+    var copiesOnSelect = false
+    var selectionClipboard: SelectionClipboard = .shared
+    var isSelectingForCopy = false
+    
     var accessibilityHelpProvider: (() -> String?)?
     
     
@@ -316,6 +321,10 @@ final class EditorTextView: NSTextView, CurrentLineHighlighting, MultiCursorEdit
         
         guard super.resignFirstResponder() else { return false }
         
+        if self.isSelectingForCopy {
+            self.finishSelectingForCopy()
+        }
+        
         defer {
             self.invalidateInsertionIndicatorDisplayMode()
             self.invalidateAutomaticPeriodSubstitution()
@@ -454,10 +463,21 @@ final class EditorTextView: NSTextView, CurrentLineHighlighting, MultiCursorEdit
         }
         
         self.isPerformingRectangularSelection = false
+        
+        // copy the selection made with the mouse (Control-click opens the contextual menu instead)
+        if !event.modifierFlags.contains(.control) {
+            self.copySelectionOnSelect()
+        }
     }
     
     
     override func keyDown(with event: NSEvent) {
+        
+        // select with Control-Shift navigation keys to copy the selection when the modifiers are released
+        if let selectionEvent = self.selectionCopyEvent(for: event) {
+            self.isSelectingForCopy = true
+            return self.keyDown(with: selectionEvent)
+        }
         
         let bindings = KeyBindingManager.shared.textKeyBindings
         
@@ -1450,6 +1470,7 @@ final class EditorTextView: NSTextView, CurrentLineHighlighting, MultiCursorEdit
         
         self.isApprovedTextChange = true
         
+        self.restoreClipboardBeforePaste()
         super.pasteAsPlainText(sender)
         
         self.isApprovedTextChange = false
