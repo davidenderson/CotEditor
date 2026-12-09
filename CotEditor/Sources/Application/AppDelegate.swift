@@ -125,6 +125,8 @@ extension Logger {
     
     func applicationWillFinishLaunching(_ notification: Notification) {
         
+        Variant.applyApplicationName(to: NSApp.mainMenu)
+        
         if TextDocument.autosavesInPlace {
             ProcessInfo.processInfo.enableSuddenTermination()
         }
