@@ -905,13 +905,13 @@ Gw
                                             <menu key="submenu" title="Lines" id="BSD-be-CV9">
                                                 <items>
                                                     <menuItem title="Move Up" secondaryImage="arrow.up.to.line" catalog="system" keyEquivalent="" id="4t7-IA-1r3">
-                                                        <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                                        <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                                                         <connections>
                                                             <action selector="moveLineUp:" target="Ady-hI-5gd" id="Mrs-c7-Xw5"/>
                                                         </connections>
                                                     </menuItem>
                                                     <menuItem title="Move Down" secondaryImage="arrow.down.to.line" catalog="system" keyEquivalent="" id="J59-OR-kzC">
-                                                        <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                                        <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                                                         <connections>
                                                             <action selector="moveLineDown:" target="Ady-hI-5gd" id="But-Oc-YKE"/>
                                                         </connections>

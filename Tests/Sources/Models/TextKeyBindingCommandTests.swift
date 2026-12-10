@@ -75,6 +75,15 @@ import Shortcut
     }
     
     
+    /// Tests that going to the beginning/end of the document has no default shortcut,
+    /// leaving Command-Up/Down Arrow to Move Line Up/Down.
+    @Test func documentNavigationHasNoDefaultShortcuts() {
+        
+        #expect(TextKeyBindingCommand.moveToBeginningOfDocument.shortcuts.isEmpty)
+        #expect(TextKeyBindingCommand.moveToEndOfDocument.shortcuts.isEmpty)
+    }
+    
+    
     /// Tests that default text bindings preserve their shortcuts through property-list storage.
     ///
     /// - Parameter command: The command whose default bindings are encoded.

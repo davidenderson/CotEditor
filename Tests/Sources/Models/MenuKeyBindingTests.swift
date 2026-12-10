@@ -80,6 +80,16 @@ import Foundation
     }
     
     
+    /// Tests that Move Line Up/Down use Command-Up/Down Arrow.
+    @Test func moveLineKeyBindings() {
+        
+        #expect(self.keyBindings.contains(MenuKeyBinding(action: #selector(EditorTextView.moveLineUp(_:)),
+                                                         shortcut: Shortcut(.upArrow, modifiers: .command))))
+        #expect(self.keyBindings.contains(MenuKeyBinding(action: #selector(EditorTextView.moveLineDown(_:)),
+                                                         shortcut: Shortcut(.downArrow, modifiers: .command))))
+    }
+    
+    
     @Test func reservedShortcuts() {
         
         for keyBinding in self.keyBindings {

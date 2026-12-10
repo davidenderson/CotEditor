@@ -177,9 +177,9 @@ enum TextKeyBindingCommand: CaseIterable, Hashable, Identifiable {
                 [Shortcut(.pageDown, modifiers: .option),
                  Shortcut("v", modifiers: .control)]
             case .moveToBeginningOfDocument:
-                [Shortcut(.upArrow, modifiers: .command)]
+                []  // Command-Up Arrow is taken by Move Line Up in the menu
             case .moveToEndOfDocument:
-                [Shortcut(.downArrow, modifiers: .command)]
+                []  // Command-Down Arrow is taken by Move Line Down in the menu
             case .moveForwardAndModifySelection:
                 [Shortcut("f", modifiers: [.control, .shift])]
             case .moveBackwardAndModifySelection:
