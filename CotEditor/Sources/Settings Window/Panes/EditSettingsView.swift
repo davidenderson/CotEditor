@@ -133,7 +133,7 @@ struct EditSettingsView: View {
                 
                 VStack(alignment: .leading) {
                     Toggle(.init("Copy selected text automatically", table: "EditSettings", comment: "verb; checkbox"), isOn: $copiesOnSelect)
-                    Text("Text is copied when you finish selecting it with the mouse. To select and copy with the keyboard, hold Control-Shift with the arrow keys and then release them. Pasting over the copied selection pastes what was on the clipboard before, and keeps that on the clipboard.", tableName: "EditSettings", comment: "description for the copy-on-select setting")
+                    Text("Text is copied when you finish selecting it with the mouse. To select and copy with the keyboard, hold Control-Shift with the arrow keys and then release them. Pasting over the copied selection pastes what was on the clipboard before, and keeps that on the clipboard. Typing over or deleting the copied selection also puts back what was on the clipboard before.", tableName: "EditSettings", comment: "description for the copy-on-select setting")
                         .foregroundStyle(.secondary)
                         .controlSize(.small)
                         .lineLimit(10)

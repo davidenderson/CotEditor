@@ -27,7 +27,8 @@ import AppKit
 import StringUtils
 
 /// Copies selections to the clipboard automatically and remembers what the clipboard held before,
-/// so that pasting over an automatically copied selection pastes the previous clipboard contents instead.
+/// so that pasting over an automatically copied selection pastes the previous clipboard contents instead,
+/// and typing over or deleting the selection puts the previous contents back on the clipboard.
 @MainActor final class SelectionClipboard {
     
     // MARK: Public Properties
@@ -108,12 +109,44 @@ import StringUtils
     /// - Returns: `true` if the previous contents were restored.
     @discardableResult func restoreBeforePaste(in textView: NSTextView) -> Bool {
         
+        guard self.isCopiedSelection(in: textView) else { return false }
+        
+        return self.restorePreviousContents(in: textView, replacing: textView.selectedRanges.map(\.rangeValue))
+    }
+    
+    
+    /// Whether the current selection of the given text view is the one that the clipboard holds as the latest automatic copy.
+    ///
+    /// - Parameter textView: The text view to check.
+    func isCopiedSelection(in textView: NSTextView) -> Bool {
+        
         let ranges = textView.selectedRanges.map(\.rangeValue)
+        
+        return self.isCopiedSelection(of: textView, ranges: ranges, strings: Self.substrings(of: textView, in: ranges))
+    }
+    
+    
+    /// Puts the previous clipboard contents back if the given ranges cover the selection that was copied automatically,
+    /// such as when the selection is about to be deleted or typed over.
+    ///
+    /// The ranges may be larger than the copied selection, for example when smart delete also removes adjacent whitespace.
+    ///
+    /// - Parameters:
+    ///   - textView: The text view whose text is about to change.
+    ///   - ranges: The ranges about to be replaced.
+    /// - Returns: `true` if the previous contents were restored.
+    @discardableResult func restorePreviousContents(in textView: NSTextView, replacing ranges: [NSRange]) -> Bool {
         
         guard
             let previousContents,
             !previousContents.isEmpty,
-            self.isCopiedSelection(of: textView, ranges: ranges, strings: Self.substrings(of: textView, in: ranges))
+            self.holdsAutomaticCopy,
+            self.copiedTextView === textView,
+            self.copiedRanges.allSatisfy({ $0.upperBound <= (textView.string as NSString).length }),
+            Self.substrings(of: textView, in: self.copiedRanges) == self.copiedStrings,
+            self.copiedRanges.allSatisfy({ copiedRange in
+                ranges.contains { $0.location <= copiedRange.location && copiedRange.upperBound <= $0.upperBound }
+            })
         else { return false }
         
         previousContents.write(to: self.pasteboard)

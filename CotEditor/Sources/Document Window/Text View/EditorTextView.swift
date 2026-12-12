@@ -141,6 +141,7 @@ final class EditorTextView: NSTextView, CurrentLineHighlighting, MultiCursorEdit
     var copiesOnSelect = false
     var selectionClipboard: SelectionClipboard = .shared
     var isSelectingForCopy = false
+    var isEditingCopiedSelection = false
     
     var accessibilityHelpProvider: (() -> String?)?
     
@@ -478,6 +479,10 @@ final class EditorTextView: NSTextView, CurrentLineHighlighting, MultiCursorEdit
             self.isSelectingForCopy = true
             return self.keyDown(with: selectionEvent)
         }
+        
+        // remember whether the key press starts on the automatically copied selection
+        self.isEditingCopiedSelection = self.copiesOnSelect && self.selectionClipboard.isCopiedSelection(in: self)
+        defer { self.isEditingCopiedSelection = false }
         
         let bindings = KeyBindingManager.shared.textKeyBindings
         

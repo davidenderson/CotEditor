@@ -198,6 +198,137 @@ import Shortcut
     }
     
     
+    // MARK: Typing Over
+    
+    @Test func restoreWhenTypingOverCopiedSelection() throws {
+        
+        let editor = try CopyOnSelectEditor()
+        defer { editor.close() }
+        
+        editor.textView.selectedRange = NSRange(location: 6, length: 3)
+        editor.textView.copySelectionOnSelect()
+        #expect(editor.pasteboard.string(forType: .string) == "abc")
+        
+        try editor.typeKey("x", keyCode: 7)
+        
+        #expect(editor.textView.string == "first\nx def\nlast")
+        #expect(editor.pasteboard.string(forType: .string) == "previous")
+    }
+    
+    
+    @Test func restoreWhenDeletingCopiedSelection() throws {
+        
+        let editor = try CopyOnSelectEditor()
+        defer { editor.close() }
+        
+        editor.textView.selectedRange = NSRange(location: 6, length: 3)
+        editor.textView.copySelectionOnSelect()
+        
+        try editor.typeKey("\u{7F}", keyCode: 51)  // Delete
+        
+        #expect(editor.textView.string == "first\n def\nlast")
+        #expect(editor.pasteboard.string(forType: .string) == "previous")
+    }
+    
+    
+    @Test(arguments: [("\u{7F}", UInt16(51)), (String(NSEvent.SpecialKey.deleteForward.unicodeScalar), UInt16(117))])
+    func restoreWhenSmartDeletingCopiedWord(key: String, keyCode: UInt16) throws {
+        
+        let editor = try CopyOnSelectEditor()
+        defer { editor.close() }
+        editor.textView.smartInsertDeleteEnabled = true
+        
+        // select a word as by double-clicking
+        editor.textView.selectedRange = NSRange(location: 6, length: 3)
+        editor.textView.selectionGranularity = .selectByWord
+        editor.textView.copySelectionOnSelect()
+        
+        try editor.typeKey(key, keyCode: keyCode)
+        
+        #expect(editor.textView.string == "first\ndef\nlast")
+        #expect(editor.pasteboard.string(forType: .string) == "previous")
+    }
+    
+    
+    @Test func restoreWhenTypingOverKeyboardSelection() throws {
+        
+        let editor = try CopyOnSelectEditor()
+        defer { editor.close() }
+        
+        try editor.press(.rightArrow, modifiers: [.control, .shift])
+        try editor.press(.rightArrow, modifiers: [.control, .shift])
+        try editor.releaseModifiers()
+        #expect(editor.pasteboard.string(forType: .string) == "de")
+        
+        try editor.typeKey("x", keyCode: 7)
+        
+        #expect(editor.textView.string == "first\nabc xf\nlast")
+        #expect(editor.pasteboard.string(forType: .string) == "previous")
+    }
+    
+    
+    @Test func keepClipboardWhenTypingOverOtherSelection() throws {
+        
+        let editor = try CopyOnSelectEditor()
+        defer { editor.close() }
+        
+        editor.textView.selectedRange = NSRange(location: 6, length: 3)
+        editor.textView.copySelectionOnSelect()
+        editor.textView.selectedRange = NSRange(location: 10, length: 3)
+        
+        try editor.typeKey("x", keyCode: 7)
+        
+        #expect(editor.textView.string == "first\nabc x\nlast")
+        #expect(editor.pasteboard.string(forType: .string) == "abc")
+    }
+    
+    
+    @Test func keepClipboardWhenDeletingLargerSelection() throws {
+        
+        let editor = try CopyOnSelectEditor()
+        defer { editor.close() }
+        
+        editor.textView.selectedRange = NSRange(location: 6, length: 3)
+        editor.textView.copySelectionOnSelect()
+        editor.textView.selectedRange = NSRange(location: 5, length: 5)
+        
+        try editor.typeKey("\u{7F}", keyCode: 51)  // Delete
+        
+        #expect(editor.textView.string == "firstdef\nlast")
+        #expect(editor.pasteboard.string(forType: .string) == "abc")
+    }
+    
+    
+    @Test func keepClipboardWhenChangedWithoutKey() throws {
+        
+        let editor = try CopyOnSelectEditor()
+        defer { editor.close() }
+        
+        editor.textView.selectedRange = NSRange(location: 6, length: 3)
+        editor.textView.copySelectionOnSelect()
+        
+        editor.textView.insertText("x", replacementRange: NSRange(location: 6, length: 3))
+        
+        #expect(editor.textView.string == "first\nx def\nlast")
+        #expect(editor.pasteboard.string(forType: .string) == "abc")
+    }
+    
+    
+    @Test func keepClipboardWhenTypingWhileDisabled() throws {
+        
+        let editor = try CopyOnSelectEditor()
+        defer { editor.close() }
+        
+        editor.textView.selectedRange = NSRange(location: 6, length: 3)
+        editor.textView.copySelectionOnSelect()
+        editor.textView.copiesOnSelect = false
+        
+        try editor.typeKey("x", keyCode: 7)
+        
+        #expect(editor.pasteboard.string(forType: .string) == "abc")
+    }
+    
+    
     // MARK: Keyboard Selection
     
     @Test func copyKeyboardSelectionOnModifierRelease() throws {
@@ -399,6 +530,18 @@ import Shortcut
                                              timestamp: 0, windowNumber: self.window.windowNumber, context: nil,
                                              characters: character, charactersIgnoringModifiers: character,
                                              isARepeat: false, keyCode: keyCode))
+    }
+    
+    
+    /// Sends a key-down event without modifier keys that types the given characters to the text view.
+    func typeKey(_ characters: String, keyCode: UInt16) throws {
+        
+        let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                  timestamp: 0, windowNumber: self.window.windowNumber, context: nil,
+                                                  characters: characters, charactersIgnoringModifiers: characters,
+                                                  isARepeat: false, keyCode: keyCode))
+        
+        self.textView.keyDown(with: event)
     }
     
     

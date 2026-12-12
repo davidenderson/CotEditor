@@ -63,6 +63,22 @@ extension EditorTextView {
     }
     
     
+    override func shouldChangeText(inRanges affectedRanges: [NSValue], replacementStrings: [String]?) -> Bool {
+        
+        guard super.shouldChangeText(inRanges: affectedRanges, replacementStrings: replacementStrings) else { return false }
+        
+        // put the previous clipboard contents back when the copied selection is typed over or deleted with a key,
+        // as the text was selected to be edited rather than copied
+        // -> Menu commands such as Cut and Paste are not key-down events and handle the clipboard on their own.
+        // -> The changed ranges can be larger than the selection, such as with smart delete.
+        if self.isEditingCopiedSelection {
+            self.selectionClipboard.restorePreviousContents(in: self, replacing: affectedRanges.map(\.rangeValue))
+        }
+        
+        return true
+    }
+    
+    
     // MARK: Action Messages
     
     override func paste(_ sender: Any?) {
